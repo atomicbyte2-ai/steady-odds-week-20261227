@@ -161,7 +161,7 @@ class Bot:
         acct = http_json(f"{API}/v1/account", self.key)
         equity = float(acct.get("equity") or acct.get("cash") or 0)
         pos_data = http_json(f"{API}/v1/positions", self.key)
-        positions = pos_data if isinstance(pos_data, list) else pos_data.get("positions", [])
+        positions = pos_data if isinstance(pos_data, list) else pos_data.get("items", [])
         held = {p["symbol"]: p for p in positions if float(p.get("qty") or 0) > 0}
         self.log(f"tick equity={equity:.2f} open={len(held)}")
         if equity <= 0:
@@ -214,7 +214,7 @@ class Bot:
             if not q:
                 continue
             qty = float(pos.get("qty") or 0)
-            entry = float(pos.get("avg_price") or pos.get("average_price") or 0)
+            entry = float(pos.get("avg_cost") or pos.get("avg_price") or 0)
             bid = q["bid"]
             reason = None
             if bid >= TAKE_PROFIT:
